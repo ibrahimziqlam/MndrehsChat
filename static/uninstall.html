@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uninstall Mndreh'sChat</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 13px;
+      color: #111111;
+      background: #f0f0f0;
+      user-select: none;
+    }
+
+    .dialog {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .content {
+      flex: 1;
+      background: #ffffff;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .row img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111111;
+      margin-bottom: 4px;
+    }
+
+    p {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #222222;
+    }
+
+    .note {
+      background: #f7f7f7;
+      border: 1px solid #dedede;
+      border-radius: 3px;
+      padding: 8px 11px;
+      font-size: 12px;
+      color: #333333;
+    }
+
+    .footer {
+      background: #f0f0f0;
+      border-top: 1px solid #d9d9d9;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 12.5px;
+      min-width: 78px;
+      height: 26px;
+      padding: 0 14px;
+      color: #111111;
+      background: #e1e1e1;
+      border: 1px solid #adadad;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: #e5f1fb; border-color: #0078d7; }
+    .btn:active { background: #cce4f7; border-color: #005499; }
+
+    .btn-primary {
+      background: #ff8a00;
+      border-color: #d97500;
+      color: #111111;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { background: #ff9c26; border-color: #c26800; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="dialog">
+    <div id="askPane" class="content">
+      <div class="row">
+        <img src="/orange-logo.png" alt="Mndreh'sChat" />
+        <div>
+          <h1>Uninstall Mndreh'sChat</h1>
+          <p>Removes the application, shortcuts, and auto-start entry from this PC.</p>
+        </div>
+      </div>
+      <div class="note">Your saved Photos, Videos, Files, and chat history will NOT be deleted.</div>
+    </div>
+
+    <div id="donePane" class="content hidden">
+      <div class="row">
+        <img src="/orange-logo.png" alt="Mndreh'sChat" />
+        <div>
+          <h1>Uninstalled</h1>
+          <p>Mndreh'sChat has been removed. Your saved files are still safe.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer" id="askFooter">
+      <button class="btn btn-primary" id="uninstallBtn" type="button">Uninstall</button>
+      <button class="btn" id="cancelBtn" type="button">Cancel</button>
+    </div>
+    <div class="footer hidden" id="doneFooter">
+      <button class="btn btn-primary" id="finishBtn" type="button">Finish</button>
+    </div>
+  </div>
+  <script>
+    async function closeApp() {
+      try { await fetch("/api/close", { method: "POST" }); } catch {}
+      window.close();
+    }
+    document.getElementById("cancelBtn").addEventListener("click", closeApp);
+    document.getElementById("finishBtn").addEventListener("click", closeApp);
+    document.getElementById("uninstallBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("uninstallBtn");
+      btn.disabled = true;
+      btn.textContent = "Removing...";
+      try {
+        await fetch("/api/uninstall", { method: "POST" });
+        const timer = setInterval(async () => {
+          const r = await fetch("/api/status");
+          const s = await r.json();
+          if (s.done) {
+            clearInterval(timer);
+            document.getElementById("askPane").classList.add("hidden");
+            document.getElementById("askFooter").classList.add("hidden");
+            document.getElementById("donePane").classList.remove("hidden");
+            document.getElementById("doneFooter").classList.remove("hidden");
+          }
+        }, 160);
+      } catch {}
+    });
+  </script>
+</body>
+</html>

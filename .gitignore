@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+build/
+dist/
+data/
+downloads/
+*.spec
+*.log
+config.json

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mndreh'sChat Setup</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 13px;
+      color: #111111;
+      background: #f0f0f0;
+      user-select: none;
+    }
+
+    .wizard {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      background: #f0f0f0;
+    }
+
+    .header {
+      background: #ffffff;
+      border-bottom: 1px solid #d9d9d9;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .header.hidden { display: none; }
+
+    .header-text h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111111;
+      margin-bottom: 2px;
+    }
+
+    .header-text p {
+      font-size: 12px;
+      color: #444444;
+    }
+
+    .header-logo {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .content {
+      flex: 1;
+      background: #ffffff;
+      padding: 22px 26px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .content.top-align {
+      justify-content: flex-start;
+    }
+
+    .step { display: none; flex-direction: column; gap: 14px; }
+    .step.active { display: flex; }
+
+    .welcome {
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .welcome-logo {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .welcome h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #111111;
+    }
+
+    .welcome p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #222222;
+      max-width: 400px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #111111;
+    }
+
+    .path-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .path-input {
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      padding: 3px 8px;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 12.5px;
+      color: #111111;
+      background: #ffffff;
+      border: 1px solid #ababab;
+      border-radius: 2px;
+      user-select: text;
+    }
+
+    .path-input:focus {
+      outline: none;
+      border-color: #ff8a00;
+    }
+
+    .note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #333333;
+      background: #f7f7f7;
+      border: 1px solid #dedede;
+      border-radius: 3px;
+      padding: 9px 12px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #111111;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .summary-box {
+      font-size: 12px;
+      line-height: 1.65;
+      color: #111111;
+      background: #f7f7f7;
+      border: 1px solid #dedede;
+      border-radius: 3px;
+      padding: 10px 12px;
+      word-break: break-all;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 18px;
+      background: #e5e5e5;
+      border: 1px solid #bdbdbd;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ff8a00;
+    }
+
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #222222;
+    }
+
+    .error-text {
+      color: #b91c1c;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .done-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .done-head img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .done-head h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111111;
+    }
+
+    .footer {
+      background: #f0f0f0;
+      border-top: 1px solid #d9d9d9;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 12.5px;
+      min-width: 78px;
+      height: 26px;
+      padding: 0 14px;
+      color: #111111;
+      background: #e1e1e1;
+      border: 1px solid #adadad;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #e5f1fb;
+      border-color: #0078d7;
+    }
+
+    .btn:active {
+      background: #cce4f7;
+      border-color: #005499;
+    }
+
+    .btn-primary {
+      background: #ff8a00;
+      border-color: #d97500;
+      color: #111111;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #ff9c26;
+      border-color: #c26800;
+    }
+
+    .btn-browse {
+      height: 28px;
+      min-width: 78px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wizard">
+    <div id="wizHeader" class="header hidden">
+      <div class="header-text">
+        <h2 id="headerTitle">Choose Locations</h2>
+        <p id="headerDesc">Select where to install Mndreh'sChat and save downloads.</p>
+      </div>
+      <img class="header-logo" src="/orange-logo.png" alt="Mndreh'sChat" />
+    </div>
+
+    <div id="wizContent" class="content">
+      <!-- Step 1: Welcome -->
+      <section class="step active welcome" id="step-1">
+        <img class="welcome-logo" src="/orange-logo.png" alt="Mndreh'sChat" />
+        <h1>Mndreh'sChat Setup</h1>
+        <p>
+          Connects Windows with your iPhone or Android to transfer photos, videos, and files over your home Wi-Fi.
+        </p>
+      </section>
+
+      <!-- Step 2: Folders -->
+      <section class="step" id="step-2">
+        <div class="field">
+          <label for="installDir">Install folder:</label>
+          <div class="path-row">
+            <input id="installDir" class="path-input" type="text" />
+            <button class="btn btn-browse" id="browseInstall" type="button">Browse...</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="saveDir">Downloads folder (photos, videos, and files):</label>
+          <div class="path-row">
+            <input id="saveDir" class="path-input" type="text" />
+            <button class="btn btn-browse" id="browseSave" type="button">Browse...</button>
+          </div>
+        </div>
+        <div class="note">
+          Inside <strong>downloads</strong>, files are sorted into three folders:
+          <strong>Photos</strong>, <strong>Videos</strong>, and <strong>Files</strong>.
+          Everything other than photos and videos is saved in <strong>Files</strong>.
+        </div>
+      </section>
+
+      <!-- Step 3: Options -->
+      <section class="step" id="step-3">
+        <label class="check-row">
+          <input id="makeDesktop" type="checkbox" checked />
+          <span>Create a Desktop shortcut</span>
+        </label>
+        <label class="check-row">
+          <input id="autostart" type="checkbox" checked />
+          <span>Start Mndreh'sChat in background with Windows (keeps phone connected)</span>
+        </label>
+        <div class="summary-box" id="readySummary"></div>
+      </section>
+
+      <!-- Step 4: Installing / Done -->
+      <section class="step" id="step-4">
+        <div id="installingPane" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="status-line">
+            <span id="statusLabel">Preparing files...</span>
+            <span id="statusPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <p id="installError" class="error-text"></p>
+        </div>
+
+        <div id="donePane" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="done-head">
+            <img src="/orange-logo.png" alt="Mndreh'sChat" />
+            <h2>Installation Complete</h2>
+          </div>
+          <p style="font-size:13px;color:#222222;">
+            Mndreh'sChat has been installed on your computer. Click Finish to close Setup.
+          </p>
+          <div class="summary-box" id="summaryBox"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">
+      <button class="btn hidden" id="backBtn" type="button">&lt; Back</button>
+      <button class="btn btn-primary" id="nextBtn" type="button">Next &gt;</button>
+      <button class="btn" id="cancelBtn" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 1;
+    let installFinished = false;
+    const wizHeader = document.getElementById("wizHeader");
+    const headerTitle = document.getElementById("headerTitle");
+    const headerDesc = document.getElementById("headerDesc");
+    const wizContent = document.getElementById("wizContent");
+    const backBtn = document.getElementById("backBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const installDirEl = document.getElementById("installDir");
+    const saveDirEl = document.getElementById("saveDir");
+    const makeDesktopEl = document.getElementById("makeDesktop");
+    const autostartEl = document.getElementById("autostart");
+    const readySummary = document.getElementById("readySummary");
+    const progressFill = document.getElementById("progressFill");
+    const statusLabel = document.getElementById("statusLabel");
+    const statusPct = document.getElementById("statusPct");
+    const installError = document.getElementById("installError");
+    const installingPane = document.getElementById("installingPane");
+    const donePane = document.getElementById("donePane");
+    const summaryBox = document.getElementById("summaryBox");
+
+    function updateReadySummary() {
+      const dl = saveDirEl.value.trim().replace(/[\\/]+$/, "");
+      readySummary.innerHTML =
+        `<strong>Install to:</strong> ${installDirEl.value.trim()}<br/>` +
+        `<strong>Downloads:</strong> ${dl}\\downloads (Photos, Videos, Files)`;
+    }
+
+    function renderStep() {
+      [1, 2, 3, 4].forEach((n) => {
+        document.getElementById(`step-${n}`).classList.toggle("active", n === currentStep);
+      });
+
+      if (currentStep === 1) {
+        wizHeader.classList.add("hidden");
+        wizContent.classList.remove("top-align");
+        backBtn.classList.add("hidden");
+        nextBtn.classList.remove("hidden");
+        nextBtn.textContent = "Next >";
+        cancelBtn.classList.remove("hidden");
+      } else if (currentStep === 2) {
+        wizHeader.classList.remove("hidden");
+        wizContent.classList.add("top-align");
+        headerTitle.textContent = "Choose Locations";
+        headerDesc.textContent = "Select where to install Mndreh'sChat and save downloads.";
+        backBtn.classList.remove("hidden");
+        nextBtn.classList.remove("hidden");
+        nextBtn.textContent = "Next >";
+        cancelBtn.classList.remove("hidden");
+      } else if (currentStep === 3) {
+        wizHeader.classList.remove("hidden");
+        wizContent.classList.add("top-align");
+        headerTitle.textContent = "Additional Options";
+        headerDesc.textContent = "Choose shortcut preferences and review your folders.";
+        updateReadySummary();
+        backBtn.classList.remove("hidden");
+        nextBtn.classList.remove("hidden");
+        nextBtn.textContent = "Install";
+        cancelBtn.classList.remove("hidden");
+      } else {
+        wizHeader.classList.remove("hidden");
+        wizContent.classList.add("top-align");
+        headerTitle.textContent = installFinished ? "Finished" : "Installing";
+        headerDesc.textContent = installFinished
+          ? "Setup has finished installing Mndreh'sChat."
+          : "Please wait while Mndreh'sChat is being installed.";
+        backBtn.classList.add("hidden");
+        if (installFinished) {
+          nextBtn.textContent = "Finish";
+          nextBtn.classList.remove("hidden");
+          cancelBtn.classList.add("hidden");
+        } else {
+          nextBtn.classList.add("hidden");
+          cancelBtn.classList.add("hidden");
+        }
+      }
+    }
+
+    async function closeSetup() {
+      try { await fetch("/api/close", { method: "POST" }); } catch {}
+      window.close();
+    }
+
+    cancelBtn.addEventListener("click", closeSetup);
+
+    backBtn.addEventListener("click", () => {
+      if (currentStep > 1) {
+        currentStep--;
+        renderStep();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentStep < 3) {
+        currentStep++;
+        renderStep();
+      } else if (currentStep === 3) {
+        startInstall();
+      } else if (currentStep === 4 && installFinished) {
+        closeSetup();
+      }
+    });
+
+    async function browse(targetEl, suffix) {
+      try {
+        const r = await fetch("/api/browse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ initial: targetEl.value }),
+        });
+        const d = await r.json();
+        if (d.path) {
+          const clean = d.path.replace(/[\\/]+$/, "");
+          targetEl.value = clean.toLowerCase().endsWith(suffix.toLowerCase()) ? clean : `${clean}\\${suffix}`;
+        }
+      } catch {}
+    }
+
+    document.getElementById("browseInstall").addEventListener("click", () => browse(installDirEl, "Mndreh'sChat"));
+    document.getElementById("browseSave").addEventListener("click", () => browse(saveDirEl, "Mndreh'sChat"));
+
+    async function startInstall() {
+      currentStep = 4;
+      installFinished = false;
+      installingPane.classList.remove("hidden");
+      donePane.classList.add("hidden");
+      installError.style.display = "none";
+      progressFill.style.width = "5%";
+      statusPct.textContent = "5%";
+      statusLabel.textContent = "Starting installation...";
+      renderStep();
+
+      try {
+        const res = await fetch("/api/install", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            install_dir: installDirEl.value.trim(),
+            save_dir: saveDirEl.value.trim(),
+            make_desktop: makeDesktopEl.checked,
+            autostart: autostartEl.checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not start installer");
+        pollStatus();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    function showError(msg) {
+      installError.textContent = msg;
+      installError.style.display = "block";
+      backBtn.classList.remove("hidden");
+      cancelBtn.classList.remove("hidden");
+    }
+
+    function pollStatus() {
+      const timer = setInterval(async () => {
+        try {
+          const r = await fetch("/api/status");
+          const s = await r.json();
+          const pct = Math.max(0, Math.min(100, Number(s.pct || 0)));
+          progressFill.style.width = `${pct}%`;
+          statusPct.textContent = `${pct}%`;
+          if (s.label) statusLabel.textContent = s.label;
+          if (s.error) {
+            clearInterval(timer);
+            showError(s.error);
+          } else if (s.done) {
+            clearInterval(timer);
+            installFinished = true;
+            installingPane.classList.add("hidden");
+            donePane.classList.remove("hidden");
+            const dl = saveDirEl.value.trim().replace(/[\\/]+$/, "");
+            const sc = makeDesktopEl.checked ? "Created on Desktop" : "Not created";
+            summaryBox.innerHTML =
+              `<strong>Program:</strong> ${installDirEl.value.trim()}<br/>` +
+              `<strong>Photos:</strong> ${dl}\\downloads\\Photos<br/>` +
+              `<strong>Videos:</strong> ${dl}\\downloads\\Videos<br/>` +
+              `<strong>Files:</strong> ${dl}\\downloads\\Files<br/>` +
+              `<strong>Shortcut:</strong> ${sc}`;
+            renderStep();
+          }
+        } catch {}
+      }, 150);
+    }
+
+    async function loadDefaults() {
+      try {
+        const r = await fetch("/api/defaults");
+        const d = await r.json();
+        installDirEl.value = d.install_dir;
+        saveDirEl.value = d.save_dir;
+      } catch {}
+    }
+
+    loadDefaults();
+    renderStep();
+  </script>
+</body>
+</html>
